@@ -1,0 +1,1731 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ניהול לקוחות - קמה דק</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css">
+<style>
+:root {
+  --bg: #f0f2f9;
+  --surface: #ffffff;
+  --surface2: #f7f8fc;
+  --border: #e2e6f0;
+  --border2: #d0d6e8;
+  --accent: #5b6af0;
+  --accent2: #7c3aed;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --text: #1e2340;
+  --text2: #5b6080;
+  --text3: #9499b8;
+  --shadow: 0 2px 16px rgba(91,106,240,0.07);
+  --shadow2: 0 8px 32px rgba(91,106,240,0.13);
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Rubik', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  direction: rtl;
+  padding-bottom: 48px;
+}
+
+#app { display: flex; flex-direction: column; height: 100vh; }
+
+/* ── Header ── */
+header {
+  background: linear-gradient(135deg, #5b6af0 0%, #7c3aed 100%);
+  padding: 0 24px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 4px 24px rgba(91,106,240,0.25);
+  flex-shrink: 0;
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px 0;
+}
+
+.header-left { display: flex; align-items: center; gap: 14px; }
+
+.header-icon {
+  width: 44px; height: 44px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+}
+
+.header-title-wrap h1 { font-size: 19px; font-weight: 800; color: #fff; letter-spacing: -0.3px; }
+.header-subtitle { font-size: 12px; color: rgba(255,255,255,0.65); font-weight: 500; }
+
+.header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+.header-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px;
+  border-radius: 99px;
+  border: 1.5px solid rgba(255,255,255,0.3);
+  background: rgba(255,255,255,0.12);
+  color: #fff;
+  font-size: 12px; font-weight: 700; font-family: inherit;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+.header-btn:hover { background: rgba(255,255,255,0.22); border-color: rgba(255,255,255,0.5); }
+
+/* ── Search ── */
+.search-bar {
+  padding: 10px 24px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.search-wrap { position: relative; flex: 1; max-width: 360px; }
+.search-wrap i { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--text3); font-size: 15px; pointer-events: none; }
+.search-input {
+  width: 100%;
+  padding: 9px 36px 9px 14px;
+  background: var(--surface2);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-size: 13px; font-family: inherit; font-weight: 500;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(91,106,240,0.12); background: var(--surface); }
+.search-input::placeholder { color: var(--text3); }
+
+/* ── Main layout ── */
+.main-area { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; }
+
+/* ── Calendar ── */
+.calendar-panel {
+  flex: 1;
+  background: var(--surface);
+  display: flex; justify-content: center;
+  overflow: hidden;
+  transition: height 0.2s;
+  height: auto; flex-shrink: 0;
+  border-right: 1px solid var(--border);
+}
+.cal-inner {
+  width: 320px;
+  display: flex; flex-direction: column;
+}
+.calendar-panel.minimized { height: 44px; }
+.calendar-panel.minimized .cal-grid { display: none; }
+.calendar-panel.minimized .cal-nav { display: none; }
+.calendar-panel.minimized #cal-title { display: none; }
+.cal-toggle {
+  background: none; border: none; cursor: pointer;
+  color: var(--text2); padding: 4px 7px; border-radius: 6px;
+  font-size: 15px; line-height: 1;
+}
+.cal-toggle:hover { background: var(--border); }
+.cal-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface2);
+  flex-shrink: 0;
+}
+.cal-header-title { font-size: 13px; font-weight: 700; color: var(--text); }
+.cal-nav { background: none; border: none; cursor: pointer; color: var(--text2); padding: 4px 7px; border-radius: 6px; font-size: 15px; line-height: 1; }
+.cal-nav:hover { background: var(--border); }
+.cal-grid { overflow: visible; }
+
+/* ── Board ── */
+.board-wrap { flex: 1; overflow-y: auto; overflow-x: hidden; }
+.board { display: flex; flex-direction: column; }
+
+.column {
+  display: flex;
+  flex-direction: row;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+  min-height: 0;
+  transition: min-height 0.25s;
+}
+.column.minimized { min-height: 0; height: auto; }
+.column.minimized .col-header { padding: 4px 10px; }
+.column.minimized .col-count { display: none; }
+.column:last-child { border-bottom: none; }
+
+.col-header {
+  width: var(--col-header-w, 260px); min-width: var(--col-header-w, 260px);
+  padding: 10px 14px;
+  background: var(--surface2);
+  border-right: 4px solid transparent;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.col-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+.col-title-text {
+  font-size: 11.5px; font-weight: 700; line-height: 1.35;
+  white-space: nowrap;
+}
+.col-count {
+  font-size: 11px; border-radius: 99px; padding: 2px 7px;
+  border: 1px solid var(--border2); flex-shrink: 0; font-weight: 700;
+}
+.col-toggle {
+  flex-shrink: 0; background: none; border: none; cursor: pointer;
+  color: inherit; opacity: 0.5; padding: 2px; line-height: 1;
+  font-size: 14px; display: flex; align-items: center;
+  transition: opacity 0.15s;
+}
+.col-toggle:hover { opacity: 1; }
+
+.column.minimized .col-body { display: none; }
+.column.minimized .col-header { align-items: center; }
+
+.col-body {
+  flex: 1; padding: 8px;
+  display: flex; flex-direction: row; flex-wrap: nowrap; gap: 7px;
+  overflow-x: auto; overflow-y: hidden;
+  align-items: flex-start;
+  min-height: var(--row-h, 120px);
+}
+.col-body.drag-over {
+  background: rgba(91,106,240,0.06);
+  outline: 2px dashed rgba(91,106,240,0.4);
+  outline-offset: -4px;
+  border-radius: 6px;
+}
+.drop-hint { text-align: center; color: var(--text3); font-size: 11px; padding: 8px 0 2px; user-select: none; opacity: 0.6; }
+
+/* ── Card ── */
+.card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 7px 10px;
+  cursor: grab;
+  transition: box-shadow 0.15s, border-color 0.15s, transform 0.1s;
+  box-shadow: var(--shadow);
+  position: relative;
+  min-width: 155px; max-width: 155px;
+  min-height: 85px;
+  flex-shrink: 0;
+}
+.card:hover { border-color: var(--border2); box-shadow: var(--shadow2); transform: translateY(-1px); }
+.card:active { cursor: grabbing; }
+.card.dragging { opacity: 0.4; }
+
+.card-body { cursor: pointer; }
+.card-name { font-size: 11px; font-weight: 700; color: var(--text); margin-bottom: 3px; }
+.card-detail { font-size: 11px; color: var(--text3); margin-bottom: 2px; display: flex; align-items: center; gap: 5px; }
+.card-source {
+  display: inline-block; font-size: 10px; padding: 2px 9px; border-radius: 99px;
+  background: #eef0ff; color: var(--accent); border: 1px solid #d4d8fb;
+  font-weight: 700; margin-top: 5px; letter-spacing: 0.02em;
+}
+.card-date { font-size: 10px; color: var(--warning); margin-top: 5px; display: flex; align-items: center; gap: 4px; font-weight: 600; }
+.card-actions { display: flex; gap: 3px; margin-top: 9px; padding-top: 7px; border-top: 1px solid var(--border); }
+
+.btn-icon {
+  background: none; border: none; cursor: pointer;
+  color: var(--text3); padding: 4px 6px; border-radius: 6px;
+  font-size: 15px; display: inline-flex; align-items: center;
+  transition: color 0.15s, background 0.15s;
+}
+.btn-icon:hover { color: var(--accent); background: rgba(91,106,240,0.08); }
+.btn-icon.danger:hover { color: var(--danger); background: #fef2f2; }
+
+/* ── Bottom Row ── */
+.bottom-row {
+  display: flex; flex-direction: row; flex-shrink: 0;
+  border-top: 1px solid var(--border);
+}
+
+/* ── Waiting Panel ── */
+.waiting-panel {
+  width: 220px; min-width: 220px;
+  border-right: 1px solid var(--border);
+  background: var(--surface);
+  display: flex; flex-direction: column;
+  transition: width 0.2s;
+}
+.waiting-panel.drag-over-bar { background: #eef0ff; }
+.waiting-panel-header {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 12px; border-bottom: 1px solid var(--border);
+  background: var(--surface2); flex-shrink: 0;
+  border-top: 2px solid #6366f1;
+}
+.waiting-bar-title { font-size: 12px; font-weight: 700; color: #3730a3; flex: 1; }
+.waiting-bar-count {
+  background: #6366f1; color: #fff; border-radius: 99px;
+  font-size: 11px; font-weight: 700; padding: 2px 7px;
+}
+.waiting-bar-btn {
+  background: none; border: none; cursor: pointer;
+  color: #6366f1; font-size: 15px; padding: 2px 4px;
+  border-radius: 6px; line-height: 1;
+}
+.waiting-bar-btn:hover { background: #eef0ff; }
+.waiting-panel-body {
+  flex: 1; overflow-y: auto; padding: 8px;
+  display: flex; flex-direction: column; gap: 7px;
+}
+.waiting-panel-body.drag-over {
+  background: rgba(99,102,241,0.06);
+  outline: 2px dashed rgba(99,102,241,0.4);
+  outline-offset: -4px;
+}
+
+/* ── Overlay & Modal ── */
+.overlay {
+  position: fixed; inset: 0;
+  background: rgba(30,35,64,0.45);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 1000; padding: 16px;
+  backdrop-filter: blur(6px);
+}
+
+.modal {
+  background: var(--surface);
+  border-radius: 20px;
+  border: 1.5px solid var(--border);
+  width: 540px; max-width: 100%; max-height: 90vh;
+  overflow-y: auto; padding: 28px;
+  direction: rtl;
+  box-shadow: 0 32px 80px rgba(30,35,64,0.2);
+  animation: modalIn 0.22s cubic-bezier(.4,0,.2,1);
+}
+
+@keyframes modalIn {
+  from { opacity: 0; transform: translateY(16px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.modal-header { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; }
+.modal-header-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+.modal h3 { font-size: 16px; font-weight: 800; color: var(--text); }
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+.form-group label { font-size: 11px; color: var(--text3); font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; }
+.form-group input, .form-group select, .form-group textarea {
+  width: 100%; padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border);
+  background: var(--surface2); color: var(--text);
+  font-size: 13.5px; font-family: inherit; direction: rtl;
+  outline: none; transition: border-color 0.18s, box-shadow 0.18s;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(91,106,240,0.1);
+  background: var(--surface);
+}
+.form-group textarea { resize: vertical; min-height: 72px; line-height: 1.6; }
+
+.modal-footer { display: flex; gap: 8px; justify-content: flex-end; margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border); }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 9px 18px; border-radius: var(--radius-sm);
+  font-size: 13px; font-weight: 700; cursor: pointer;
+  font-family: inherit; transition: all 0.18s; text-decoration: none;
+  border: none;
+}
+.btn-ghost { background: var(--surface2); color: var(--text2); border: 1.5px solid var(--border); }
+.btn-ghost:hover { background: var(--border); color: var(--text); }
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff; border: none;
+  box-shadow: 0 3px 12px rgba(91,106,240,0.3);
+}
+.btn-primary:hover { box-shadow: 0 6px 20px rgba(91,106,240,0.4); transform: translateY(-1px); }
+.btn-danger { background: var(--surface2); color: var(--danger); border: 1.5px solid #fecaca; }
+.btn-danger:hover { background: #fef2f2; }
+
+/* ── History ── */
+.section-title { font-size: 12px; font-weight: 700; color: var(--text2); margin: 0 0 10px; display: flex; align-items: center; gap: 6px; text-transform: uppercase; letter-spacing: 0.06em; }
+.history-divider { border: none; border-top: 1px solid var(--border); margin: 20px 0 16px; }
+
+.history-entry {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 13px; margin-bottom: 8px;
+}
+.history-status { font-weight: 700; color: var(--accent); font-size: 11px; margin-bottom: 4px; }
+.history-note { color: var(--text); font-size: 12.5px; line-height: 1.55; }
+.history-time { font-size: 10px; color: var(--text3); margin-top: 5px; font-weight: 500; }
+.history-edit-btn { font-size: 11px; padding: 3px 9px; margin-top: 7px; }
+
+.add-note-row { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; }
+.add-note-row textarea { flex: 1; min-height: 52px; }
+.add-note-row .btn { flex-shrink: 0; align-self: flex-end; }
+
+/* ── Files ── */
+.file-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.file-chip {
+  display: flex; align-items: center; gap: 5px;
+  background: var(--surface2); border: 1px solid var(--border2);
+  border-radius: 99px; padding: 5px 12px;
+  font-size: 11px; cursor: pointer; color: var(--text2);
+  font-weight: 600; transition: all 0.15s;
+}
+.file-chip:hover { background: #eef0ff; color: var(--accent); border-color: #d4d8fb; }
+
+/* ── File Preview ── */
+.file-preview-modal {
+  background: var(--surface); border-radius: 20px;
+  border: 1.5px solid var(--border);
+  width: 720px; max-width: 100%; max-height: 90vh;
+  display: flex; flex-direction: column; direction: rtl; overflow: hidden;
+  box-shadow: 0 32px 80px rgba(30,35,64,0.2);
+}
+.file-preview-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+.file-preview-header-name { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; color: var(--text); }
+.file-preview-body { flex: 1; overflow: auto; background: var(--bg); display: flex; align-items: center; justify-content: center; min-height: 300px; }
+.file-preview-body iframe { width: 100%; height: 65vh; border: none; }
+.file-preview-body img { max-width: 100%; max-height: 65vh; object-fit: contain; }
+.file-preview-nopreview { padding: 36px; text-align: center; color: var(--text3); font-size: 13px; font-weight: 500; }
+
+/* ── Prompt modal ── */
+.prompt-modal {
+  background: var(--surface);
+  border-radius: 20px;
+  border: 1.5px solid var(--border);
+  width: 400px; max-width: 100%;
+  padding: 28px; direction: rtl;
+  box-shadow: 0 32px 80px rgba(30,35,64,0.2);
+  animation: modalIn 0.22s cubic-bezier(.4,0,.2,1);
+}
+.prompt-modal h3 { font-size: 15px; font-weight: 800; margin-bottom: 16px; color: var(--text); }
+
+/* ── Toast ── */
+.toast {
+  position: fixed; bottom: 28px; left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: var(--text); color: #fff;
+  padding: 12px 22px; border-radius: 99px;
+  font-size: 13px; font-weight: 600;
+  box-shadow: 0 8px 32px rgba(30,35,64,0.25);
+  z-index: 9999;
+  transition: transform 0.3s cubic-bezier(.4,0,.2,1), opacity 0.3s;
+  opacity: 0; pointer-events: none; white-space: nowrap;
+}
+.toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+/* ── Drawer ── */
+.drawer-overlay {
+  position: fixed; inset: 0;
+  background: rgba(30,35,64,0.45);
+  z-index: 500;
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  transition: opacity 0.25s;
+  pointer-events: none;
+  display: flex; align-items: center; justify-content: center;
+}
+.drawer-overlay.open { opacity: 1; pointer-events: all; }
+
+.drawer {
+  position: relative;
+  width: 560px; max-width: 96vw;
+  max-height: 88vh;
+  background: var(--surface);
+  border-radius: 20px;
+  border: 1.5px solid var(--border);
+  box-shadow: 0 32px 80px rgba(30,35,64,0.22);
+  z-index: 501;
+  display: flex; flex-direction: column;
+  direction: rtl;
+  transform: scale(0.94) translateY(16px);
+  opacity: 0;
+  transition: transform 0.25s cubic-bezier(.4,0,.2,1), opacity 0.25s;
+  overflow: hidden;
+}
+.drawer-overlay.open .drawer { transform: scale(1) translateY(0); opacity: 1; }
+
+.drawer-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(135deg, #5b6af0 0%, #7c3aed 100%);
+  flex-shrink: 0;
+  border-radius: 18px 18px 0 0;
+}
+.drawer-header-title { font-size: 15px; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 8px; }
+.drawer-close {
+  background: rgba(255,255,255,0.18); border: none; cursor: pointer;
+  color: #fff; width: 32px; height: 32px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center; font-size: 17px;
+  transition: background 0.15s;
+}
+.drawer-close:hover { background: rgba(255,255,255,0.32); }
+
+.drawer-body {
+  flex: 1; overflow-y: auto; padding: 20px;
+}
+
+.drawer-footer {
+  padding: 14px 20px;
+  border-top: 1px solid var(--border);
+  display: flex; gap: 8px; justify-content: space-between;
+  background: var(--surface2);
+  flex-shrink: 0;
+  border-radius: 0 0 18px 18px;
+}
+
+/* Drawer field rows */
+.drawer-field-group { margin-bottom: 14px; }
+.drawer-field-label { font-size: 10.5px; font-weight: 700; color: var(--text3); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 4px; }
+.drawer-field-input {
+  width: 100%; padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border);
+  background: var(--surface2); color: var(--text);
+  font-size: 13px; font-family: inherit; direction: rtl;
+  outline: none; transition: border-color 0.18s, box-shadow 0.18s;
+}
+.drawer-field-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(91,106,240,0.1);
+  background: var(--surface);
+}
+.drawer-field-input[type="date"] { direction: ltr; text-align: right; }
+
+.drawer-fields-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.drawer-section-title {
+  font-size: 11px; font-weight: 700; color: var(--text2);
+  margin: 20px 0 10px;
+  display: flex; align-items: center; gap: 6px;
+  text-transform: uppercase; letter-spacing: 0.06em;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* Inline note edit */
+.history-entry { position: relative; }
+.history-entry .inline-note-edit {
+  margin-top: 8px;
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+}
+.history-entry .inline-note-edit.visible { display: flex; }
+.inline-note-textarea {
+  width: 100%; min-height: 52px; padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border);
+  background: var(--surface); color: var(--text);
+  font-size: 12.5px; font-family: inherit; direction: rtl;
+  outline: none; resize: vertical; line-height: 1.5;
+  transition: border-color 0.18s;
+}
+.inline-note-textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(91,106,240,0.1); }
+.inline-note-actions { display: flex; gap: 6px; justify-content: flex-end; }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- Header -->
+  <header>
+    <div class="header-inner">
+      <div class="header-left">
+        <div class="header-icon">👥</div>
+        <div class="header-title-wrap">
+          <h1>ניהול לקוחות - קמה דק</h1>
+          <span id="sync-indicator" style="font-size:11px;font-weight:600;transition:color 0.3s"></span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="header-btn" onclick="openAddModal()">
+          <i class="ti ti-plus"></i> הוסף לקוח
+        </button>
+        <button class="header-btn" onclick="exportCSV()">
+          <i class="ti ti-download"></i> ייצוא CSV
+        </button>
+        <label class="header-btn" style="cursor:pointer">
+          <i class="ti ti-upload"></i> ייבוא CSV
+          <input type="file" accept=".csv" style="display:none" onchange="importCSV(event)">
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <!-- Search -->
+  <div class="search-bar">
+    <div class="search-wrap">
+      <i class="ti ti-search"></i>
+      <input class="search-input" type="text" placeholder="חיפוש לפי שם, טלפון, כתובת..." oninput="filterCustomers(this.value)" id="search-input">
+    </div>
+  </div>
+
+  <!-- Main area -->
+  <div class="main-area">
+    <!-- Board -->
+    <div class="board-wrap">
+      <div class="board" id="board"></div>
+    </div>
+    <!-- Bottom row: Calendar + Waiting -->
+    <div class="bottom-row">
+      <div class="calendar-panel" id="calendar-panel">
+        <div class="cal-inner">
+          <div class="cal-header">
+            <button class="cal-nav" onclick="calPrev()"><i class="ti ti-chevron-right"></i></button>
+            <div class="cal-header-title" id="cal-title"></div>
+            <span class="cal-header-title" id="cal-minimized-label" style="display:none">לוח שנה</span>
+            <button class="cal-nav" onclick="calNext()"><i class="ti ti-chevron-left"></i></button>
+            <button class="cal-toggle" onclick="toggleCalendar()" id="cal-toggle-btn" title="מזער לוח שנה"><i class="ti ti-chevron-down"></i></button>
+          </div>
+          <div class="cal-grid" id="cal-grid"></div>
+        </div>
+      </div>
+      <!-- Waiting Panel -->
+      <div class="waiting-panel" id="waiting-panel"
+        ondragover="event.preventDefault();this.classList.add('drag-over-bar')"
+        ondragleave="this.classList.remove('drag-over-bar')"
+        ondrop="this.classList.remove('drag-over-bar');onDropWaiting(event)">
+        <div class="waiting-panel-header">
+          <span class="waiting-bar-title">לקוחות בהמתנה</span>
+          <span class="waiting-bar-count" id="waiting-count">0</span>
+          <button class="waiting-bar-btn" onclick="toggleWaitingPanel()" id="waiting-toggle-btn" title="הצג/הסתר"><i class="ti ti-chevron-up"></i></button>
+        </div>
+        <div class="waiting-panel-body" id="waiting-popup-body" style="display:none"
+          ondragover="event.preventDefault();this.classList.add('drag-over')"
+          ondragleave="this.classList.remove('drag-over')"
+          ondrop="onDropWaiting(event)">
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Drawer -->
+<div class="drawer-overlay" id="drawer-overlay" onclick="handleOverlayClick(event)">
+  <div class="drawer" id="customer-drawer">
+    <div class="drawer-header">
+      <div class="drawer-header-title">
+        <i class="ti ti-user-edit" style="font-size:18px"></i>
+        <span id="drawer-title">פרטי לקוח</span>
+      </div>
+      <button class="drawer-close" onclick="closeDrawer()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+    <div class="drawer-footer">
+      <button class="btn btn-danger" id="drawer-delete-btn" onclick="drawerDelete()">
+        <i class="ti ti-trash"></i> מחק לקוח
+      </button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-root"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const STATUSES = [
+  { id: 'lead',            label: 'ליד נכנס',                          color: '#6366f1', bg: '#eef0ff', border: '#c7d0fd', text: '#3730a3' },
+  { id: 'waiting_quote',   label: 'ממתין להצעת מחיר',                  color: '#f59e0b', bg: '#fffbeb', border: '#fde68a', text: '#92400e' },
+  { id: 'waiting_deposit', label: 'ממתין למקדמה',                       color: '#8b5cf6', bg: '#f5f3ff', border: '#ddd6fe', text: '#5b21b6' },
+  { id: 'order_material',  label: 'הזמנת חומר',                        color: '#0ea5e9', bg: '#f0f9ff', border: '#bae6fd', text: '#075985' },
+  { id: 'scheduled',       label: 'נקבע תאריך לביצוע העבודה',          color: '#10b981', bg: '#ecfdf5', border: '#a7f3d0', text: '#065f46' },
+  { id: 'waiting_payment', label: 'ממתין להעברת התשלום',               color: '#f97316', bg: '#fff7ed', border: '#fed7aa', text: '#9a3412' },
+];
+
+let customers = [];
+let draggedId = null;
+let filterText = '';
+let drawerCustomerId = null;
+
+function uid() { return '_' + Math.random().toString(36).slice(2, 10); }
+function getStatus(id) { return STATUSES.find(s => s.id === id) || STATUSES[0]; }
+
+const STORAGE_KEY = 'crm_kama_dak_v1';
+const API = `http://${location.hostname}:8081/api/customers`;
+let _syncTimer = null;
+
+function saveData() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(customers)); } catch(e) {}
+  clearTimeout(_syncTimer);
+  _syncTimer = setTimeout(syncToServer, 800);
+}
+
+function syncToServer() {
+  const payload = customers.map(c => ({
+    id: c.id, name: c.name, phone: c.phone||'', address: c.address||'',
+    source: c.source||'', status: c.status, workDate: c.workDate||'',
+    workDays: c.workDays||'', includeFriday: c.includeFriday||false,
+    history: c.history||[], files: (c.files||[]).map(f => ({name:f.name,type:f.type,data:f.data}))
+  }));
+  fetch(API, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(payload)
+  }).then(() => showSyncIndicator('saved')).catch(() => showSyncIndicator('error'));
+}
+
+function showSyncIndicator(state) {
+  let el = document.getElementById('sync-indicator');
+  if (!el) return;
+  if (state === 'saved') {
+    el.textContent = '✓ נשמר';
+    el.style.color = '#10b981';
+  } else {
+    el.textContent = '⚠ שגיאת שמירה';
+    el.style.color = '#ef4444';
+  }
+  clearTimeout(el._hide);
+  el._hide = setTimeout(() => { el.textContent = ''; }, 3000);
+}
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) { customers = JSON.parse(raw); return true; }
+  } catch(e) {}
+  return false;
+}
+
+async function loadFromServer() {
+  try {
+    const res = await fetch(API);
+    if (!res.ok) return false;
+    const data = await res.json();
+    if (!Array.isArray(data) || data.length === 0) return false;
+    customers = data.map(c => ({
+      ...c,
+      history: Array.isArray(c.history) ? c.history :
+        (typeof c.historyJson === 'string' ? tryParse(c.historyJson, []) : []),
+      files: Array.isArray(c.files) ? c.files :
+        (typeof c.filesJson === 'string' ? tryParse(c.filesJson, []) : []),
+    }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(customers));
+    return true;
+  } catch(e) { return false; }
+}
+
+function tryParse(s, def) { try { return JSON.parse(s); } catch { return def; } }
+function nowStr() {
+  return new Date().toLocaleDateString('he-IL') + ' ' + new Date().toLocaleTimeString('he-IL', {hour:'2-digit', minute:'2-digit'});
+}
+function escHtml(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function filterCustomers(val) { filterText = val.toLowerCase(); renderBoard(); }
+
+function renderBoard() {
+  renderCalendar();
+  renderWaiting();
+  const board = document.getElementById('board');
+  board.innerHTML = '';
+  STATUSES.forEach(status => {
+    const filtered = customers.filter(c => c.status === status.id && matchesFilter(c));
+    const col = document.createElement('div');
+    col.className = 'column';
+    const minimized = window._minimized && window._minimized[status.id];
+    if (minimized) col.classList.add('minimized');
+    col.innerHTML = `
+      <div class="col-header" style="border-right:4px solid ${status.color};background:${status.bg}">
+        <div class="col-title">
+          <span class="col-title-text" style="color:${status.text}">${status.label}</span>
+          <span class="col-count" style="background:${status.color};color:#fff;border-color:${status.color}">${filtered.length}</span>
+        </div>
+        <button class="col-toggle" onclick="toggleColumn('${status.id}')" title="${minimized ? 'הרחב' : 'מזער'}" style="color:${status.text}">
+          <i class="ti ti-${minimized ? 'chevron-down' : 'chevron-up'}"></i>
+        </button>
+      </div>
+      <div class="col-body" id="col-${status.id}"
+        ondragover="onDragOver(event,'${status.id}')"
+        ondragleave="onDragLeave(event)"
+        ondrop="onDrop(event,'${status.id}')">
+        ${filtered.map(c => cardHTML(c, status)).join('')}
+        <div class="drop-hint">גרור לכאן</div>
+      </div>`;
+    board.appendChild(col);
+  });
+
+  // align all col-headers to the widest one, and all rows to the tallest one
+  requestAnimationFrame(() => {
+    const headers = board.querySelectorAll('.col-header');
+    let maxW = 0;
+    headers.forEach(h => { h.style.width = 'auto'; h.style.minWidth = 'auto'; maxW = Math.max(maxW, h.offsetWidth); });
+    headers.forEach(h => { h.style.width = maxW + 'px'; h.style.minWidth = maxW + 'px'; });
+
+    const columns = board.querySelectorAll('.column');
+    let maxH = 0;
+    columns.forEach(col => { col.style.minHeight = ''; maxH = Math.max(maxH, col.offsetHeight); });
+    columns.forEach(col => { col.style.minHeight = maxH + 'px'; });
+  });
+}
+
+window._minimized = window._minimized || {};
+function toggleColumn(statusId) {
+  window._minimized[statusId] = !window._minimized[statusId];
+  renderBoard();
+}
+
+function matchesFilter(c) {
+  if (!filterText) return true;
+  return ['name','phone','address'].some(k => (c[k]||'').toLowerCase().includes(filterText));
+}
+
+function cardHTML(c, status) {
+  if (!status) status = getStatus(c.status);
+  return `<div class="card" id="card-${c.id}" draggable="true"
+    ondragstart="onDragStart(event,'${c.id}')"
+    ondragend="onDragEnd(event)"
+    style="border-color:${status.border};border-right:4px solid ${status.color}">
+    <div class="card-body" onclick="openDrawer('${c.id}')">
+      <div class="card-name">${escHtml(c.name)}</div>
+      ${c.phone ? `<div class="card-detail"><i class="ti ti-phone" style="font-size:11px"></i>${escHtml(c.phone)}</div>` : ''}
+      ${c.address ? `<div class="card-detail"><i class="ti ti-map-pin" style="font-size:11px"></i>${escHtml(c.address)}</div>` : ''}
+      ${c.source ? `<div><span class="card-source" style="background:${status.bg};color:${status.text};border-color:${status.border}">${escHtml(c.source)}</span></div>` : ''}
+      ${c.workDate ? `<div class="card-date" style="color:${status.color}"><i class="ti ti-calendar" style="font-size:11px"></i>ביצוע: ${escHtml(c.workDate)}${c.workDays ? ` · ${escHtml(String(c.workDays))} ימים` : ''}</div>` : ''}
+    </div>
+    <div class="card-actions" style="border-top-color:${status.border}">
+      <button class="btn-icon" onclick="openDrawer('${c.id}')" title="עריכה"><i class="ti ti-edit"></i></button>
+      <button class="btn-icon danger" onclick="event.stopPropagation();deleteCustomer('${c.id}')" title="מחיקה"><i class="ti ti-trash"></i></button>
+    </div>
+  </div>`;
+}
+
+function onDragStart(e, id) {
+  draggedId = id;
+  setTimeout(() => { const el = document.getElementById('card-'+id); if(el) el.classList.add('dragging'); }, 0);
+}
+function onDragEnd() {
+  if (draggedId) {
+    const el = document.getElementById('card-'+draggedId);
+    if (el) el.classList.remove('dragging');
+  }
+  document.querySelectorAll('.col-body').forEach(el => el.classList.remove('drag-over'));
+}
+function onDragOver(e, status) { e.preventDefault(); document.getElementById('col-'+status)?.classList.add('drag-over'); }
+function onDragLeave(e) { if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.classList.remove('drag-over'); }
+
+function onDrop(e, newStatus) {
+  e.preventDefault();
+  document.querySelectorAll('.col-body').forEach(el => el.classList.remove('drag-over'));
+  if (!draggedId) return;
+  const c = customers.find(x => x.id === draggedId);
+  const id = draggedId;
+  draggedId = null;
+  if (!c || c.status === newStatus) return;
+
+  if (newStatus === 'scheduled') {
+    const alreadyHasDetails = c.workDate && c.workDays;
+    const doMove = (date, days, note) => {
+      c.status = newStatus;
+      if (date) c.workDate = date;
+      if (days) c.workDays = days;
+      const histNote = [date ? 'תאריך ביצוע: ' + date : '', days ? days + ' ימים' : '', note].filter(Boolean).join(' · ');
+      addHistory(c, getStatus(newStatus).label, histNote);
+      saveData();
+      renderBoard();
+      showToast('לקוח הועבר ל: ' + getStatus(newStatus).label);
+    };
+    if (alreadyHasDetails) {
+      showNotePrompt('מעבר ל: ' + getStatus(newStatus).label, '',
+        (note) => doMove(c.workDate, c.workDays, note),
+        () => { const el = document.getElementById('card-'+id); if (el) el.classList.remove('dragging'); }
+      );
+    } else {
+      showDateNotePrompt(
+        (date, days, note) => doMove(date, days, note),
+        () => {
+          const el = document.getElementById('card-'+id);
+          if (el) el.classList.remove('dragging');
+        }
+      );
+    }
+  } else {
+    showNotePrompt(
+      'מעבר ל: ' + getStatus(newStatus).label, '',
+      (note) => {
+        c.status = newStatus;
+        addHistory(c, getStatus(newStatus).label, note);
+        saveData();
+        renderBoard();
+        showToast('לקוח הועבר ל: ' + getStatus(newStatus).label);
+      },
+      () => {
+        const el = document.getElementById('card-'+id);
+        if (el) el.classList.remove('dragging');
+      }
+    );
+  }
+}
+
+/* ---- Touch Drag Support ---- */
+(function() {
+  let touchDragId = null;
+  let ghost = null;
+  let lastDropTarget = null;
+  let longPressTimer = null;
+  let touchStartX = 0, touchStartY = 0;
+  let isDragging = false;
+
+  function getColBodyAt(x, y) {
+    const els = document.elementsFromPoint(x, y);
+    for (const el of els) {
+      if (el.classList.contains('col-body')) return el;
+      if (el.closest('.col-body')) return el.closest('.col-body');
+    }
+    return null;
+  }
+
+  function getStatusFromColBody(el) {
+    return el ? el.id.replace('col-', '') : null;
+  }
+
+  function startDrag(card, t) {
+    touchDragId = card.id.replace('card-', '');
+    draggedId = touchDragId;
+    isDragging = true;
+    ghost = card.cloneNode(true);
+    ghost.style.cssText = `position:fixed;z-index:9999;opacity:0.85;pointer-events:none;width:${card.offsetWidth}px;left:${t.clientX - card.offsetWidth/2}px;top:${t.clientY - 30}px;transform:rotate(2deg);box-shadow:0 12px 40px rgba(0,0,0,0.2);`;
+    document.body.appendChild(ghost);
+    card.classList.add('dragging');
+    if (navigator.vibrate) navigator.vibrate(40);
+  }
+
+  document.addEventListener('touchstart', function(e) {
+    const card = e.target.closest('.card');
+    if (!card) return;
+    if (e.target.closest('button')) return;
+    const t = e.touches[0];
+    touchStartX = t.clientX;
+    touchStartY = t.clientY;
+    isDragging = false;
+
+    longPressTimer = setTimeout(() => {
+      startDrag(card, t);
+    }, 500);
+  }, { passive: true });
+
+  document.addEventListener('touchmove', function(e) {
+    const t = e.touches[0];
+    // if moved too much before long-press fires, cancel it
+    if (longPressTimer && !isDragging) {
+      const dx = t.clientX - touchStartX;
+      const dy = t.clientY - touchStartY;
+      if (Math.sqrt(dx*dx + dy*dy) > 8) {
+        clearTimeout(longPressTimer);
+        longPressTimer = null;
+      }
+    }
+    if (!isDragging || !ghost) return;
+    ghost.style.left = (t.clientX - ghost.offsetWidth/2) + 'px';
+    ghost.style.top  = (t.clientY - 30) + 'px';
+
+    const col = getColBodyAt(t.clientX, t.clientY);
+    if (col !== lastDropTarget) {
+      document.querySelectorAll('.col-body').forEach(el => el.classList.remove('drag-over'));
+      if (col) col.classList.add('drag-over');
+      lastDropTarget = col;
+    }
+    e.preventDefault();
+  }, { passive: false });
+
+  document.addEventListener('touchend', function(e) {
+    clearTimeout(longPressTimer);
+    longPressTimer = null;
+    if (!isDragging || !touchDragId) { isDragging = false; return; }
+    const t = e.changedTouches[0];
+    const col = getColBodyAt(t.clientX, t.clientY);
+    const newStatus = getStatusFromColBody(col);
+
+    if (ghost) { ghost.remove(); ghost = null; }
+    document.querySelectorAll('.col-body').forEach(el => el.classList.remove('drag-over'));
+    const card = document.getElementById('card-' + touchDragId);
+    if (card) card.classList.remove('dragging');
+
+    const id = touchDragId;
+    touchDragId = null;
+    lastDropTarget = null;
+    isDragging = false;
+
+    if (newStatus) {
+      draggedId = id;
+      onDrop({ preventDefault: ()=>{} }, newStatus);
+    } else {
+      draggedId = null;
+    }
+  });
+})();
+
+function addHistory(c, status, note) {
+  c.history = c.history || [];
+  c.history.push({ status, note: note||'', time: nowStr() });
+}
+
+/* ---- Calendar ---- */
+const HE_MONTHS = ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+const HE_DAYS   = ['א','ב','ג','ד','ה','ו','ש'];
+let calYear, calMonth;
+
+function calInit() {
+  const now = new Date();
+  calYear  = now.getFullYear();
+  calMonth = now.getMonth();
+}
+function calPrev() { calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; } renderCalendar(); }
+function calNext() { calMonth++; if (calMonth > 11) { calMonth = 0;  calYear++; } renderCalendar(); }
+function renderWaiting() {
+  const body = document.getElementById('waiting-popup-body');
+  const countEl = document.getElementById('waiting-count');
+  if (!body || !countEl) return;
+  const waiting = customers.filter(c => c.status === 'waiting');
+  countEl.textContent = waiting.length;
+  const waitingStatus = { id: 'waiting', color: '#6366f1', bg: '#eef0ff', border: '#c7d0fd', text: '#3730a3' };
+  const cards = waiting.map(c => cardHTML(c, waitingStatus)).join('');
+  body.innerHTML = cards + `<div class="drop-hint"${waiting.length ? ' style="display:none"' : ''}>גרור לקוח לכאן</div>`;
+}
+
+function onDropWaiting(e) {
+  e.preventDefault();
+  document.getElementById('waiting-popup-body')?.classList.remove('drag-over');
+  if (!draggedId) return;
+  const c = customers.find(x => x.id === draggedId);
+  const id = draggedId; draggedId = null;
+  if (!c || c.status === 'waiting') return;
+  c.history.push({ status: 'waiting', note: 'הועבר להמתנה', time: new Date().toLocaleString('he-IL') });
+  c.status = 'waiting';
+  saveData(); renderBoard();
+}
+
+function toggleWaitingPanel() {
+  const body = document.getElementById('waiting-popup-body');
+  const btn = document.getElementById('waiting-toggle-btn');
+  const open = body.style.display === 'none';
+  body.style.display = open ? 'flex' : 'none';
+  body.style.flexDirection = 'column';
+  btn.querySelector('i').className = open ? 'ti ti-chevron-down' : 'ti ti-chevron-up';
+}
+
+function toggleCalendar() {
+  const panel = document.getElementById('calendar-panel');
+  const btn = document.getElementById('cal-toggle-btn');
+  const minimized = panel.classList.toggle('minimized');
+  btn.title = minimized ? 'הרחב לוח שנה' : 'מזער לוח שנה';
+  btn.querySelector('i').className = minimized ? 'ti ti-chevron-up' : 'ti ti-chevron-down';
+  document.getElementById('cal-minimized-label').style.display = minimized ? '' : 'none';
+}
+
+// מחזיר מערך של תאריכים בפועל (כ-Date objects) עבור לקוח
+// אם startDate הוא שישי/שבת — מכבד את זה ומתחיל ממנו
+// אחרת — מדלג על שישי(5) ושבת(6) אלא אם includeFriday=true (אז רק שבת מדולגת)
+function getWorkingDates(workDate, workDays, includeFriday) {
+  const totalDays = Math.max(1, parseInt(workDays) || 1);
+  const start = new Date(workDate + 'T00:00:00');
+  const startDow = start.getDay(); // 0=Sun,5=Fri,6=Sat
+  const startIsWeekend = startDow === 5 || startDow === 6;
+
+  const dates = [];
+  let cur = new Date(start);
+
+  while (dates.length < totalDays) {
+    const dow = cur.getDay();
+    const skip = startIsWeekend ? false  // אם ההתחלה עצמה סוף שבוע — לא מדלגים
+      : (dow === 6 || (!includeFriday && dow === 5));
+    if (!skip) dates.push(new Date(cur));
+    cur.setDate(cur.getDate() + 1);
+    // safety
+    if (cur - start > 365 * 24 * 3600 * 1000) break;
+  }
+  return dates;
+}
+
+const CAL_COLORS = [
+  '#e63946','#2a9d8f','#e76f00','#457b9d','#8338ec','#06a94d',
+  '#fb5607','#3a86ff','#c1121f','#0077b6','#f72585','#588157'
+];
+function getCustomerCalColor(customerId) {
+  const allIds = customers.filter(c => c.workDate).map(c => c.id);
+  const idx = allIds.indexOf(customerId);
+  return CAL_COLORS[idx % CAL_COLORS.length];
+}
+
+function renderCalendar() {
+  const titleEl = document.getElementById('cal-title');
+  const gridEl  = document.getElementById('cal-grid');
+  if (!titleEl || !gridEl) return;
+  titleEl.textContent = HE_MONTHS[calMonth] + ' ' + calYear;
+
+  const daysInMonth = new Date(calYear, calMonth+1, 0).getDate();
+  const firstDow    = new Date(calYear, calMonth, 1).getDay();
+  const today       = new Date().toISOString().slice(0,10);
+  const totalCells  = Math.ceil((firstDow + daysInMonth) / 7) * 7;
+
+  // Build list of all events with absolute day positions
+  const COLS = 7;
+
+  const weeks = Math.ceil(totalCells / COLS);
+
+  // Build per-customer active cell sets
+  const customerSegments = [];
+  customers.forEach(c => {
+    if (!c.workDate) return;
+    const workingDates = getWorkingDates(c.workDate, c.workDays, c.includeFriday);
+    const inMonth = workingDates.filter(d =>
+      d.getFullYear() === calYear && d.getMonth() === calMonth
+    );
+    if (!inMonth.length) return;
+    const st = STATUSES.find(s => s.id === c.status) || STATUSES[0];
+    // activeCells: set of grid cell indices that should show a bar
+    const activeCells = new Set(inMonth
+      .filter(d => d.getDate() >= 1 && d.getDate() <= daysInMonth)
+      .map(d => firstDow + d.getDate() - 1));
+    const isFirstWorkDay = cell => {
+      for (let prev = cell - 1; prev >= 0; prev--) {
+        if (activeCells.has(prev)) return false;
+      }
+      return true;
+    };
+    customerSegments.push({ activeCells, isFirstWorkDay, name: c.name, id: c.id, st });
+  });
+
+  // weekday header
+  let html = `<div style="padding:6px 6px 0">`;
+  html += `<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:2px">`;
+  HE_DAYS.forEach((d, i) => {
+    const isWeekend = i === 5 || i === 6; // שישי=5, שבת=6
+    html += `<div style="font-size:10px;font-weight:700;color:${isWeekend?'#c0c4d4':'var(--text3)'};text-align:center;padding:2px 0">${d}</div>`;
+  });
+  html += `</div>`;
+
+  for (let w = 0; w < weeks; w++) {
+    const weekStart = w * COLS;
+
+    // day numbers row — שישי/שבת ברקע אפור
+    html += `<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:1px">`;
+    for (let col = 0; col < COLS; col++) {
+      const cellIdx = weekStart + col;
+      const day = cellIdx - firstDow + 1;
+      const valid = day >= 1 && day <= daysInMonth;
+      const ds = valid ? `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(day).padStart(2,'0')}` : '';
+      const isToday = ds === today;
+      const dow = col; // 0=Sun ... 5=Fri ... 6=Sat
+      const isWeekend = dow === 5 || dow === 6;
+      let bg = isToday ? '#dde0fa' : isWeekend ? '#f0f0f3' : 'transparent';
+      html += `<div style="text-align:center;font-size:10px;font-weight:700;color:${isToday?'var(--accent)':isWeekend?'#b0b4c8':'var(--text3)'};background:${bg};border-radius:4px;padding:1px 0">${valid?day:''}</div>`;
+    }
+    html += `</div>`;
+
+    // bars row: for each customer, find contiguous segments within this week
+    // collect all segments across all customers for this week
+    const weekSegments = []; // {startCol, spanCols, isFirstLabel, ev}
+    customerSegments.forEach(cs => {
+      // find contiguous runs of active cells in this week
+      let segStart = null;
+      for (let col = 0; col <= COLS; col++) {
+        const cellIdx = weekStart + col;
+        const active = col < COLS && cs.activeCells.has(cellIdx);
+        if (active && segStart === null) segStart = col;
+        if ((!active || col === COLS) && segStart !== null) {
+          const segEnd = col - 1;
+          const spanCols = segEnd - segStart + 1;
+          // show label only on very first active cell of this customer globally
+          const firstActiveCell = [...cs.activeCells].sort((a,b)=>a-b)[0];
+          const showLabel = (weekStart + segStart) === firstActiveCell;
+          // border radius
+          const isAbsFirst = (weekStart + segStart) === firstActiveCell;
+          const lastActiveCell = [...cs.activeCells].sort((a,b)=>a-b).pop();
+          const isAbsLast = (weekStart + segEnd) === lastActiveCell;
+          const br = isAbsFirst && isAbsLast ? '5px'
+                   : isAbsFirst ? '5px 0 0 5px'
+                   : isAbsLast  ? '0 5px 5px 0' : '0';
+          const clampedSpan = Math.min(spanCols, COLS - segStart);
+          weekSegments.push({ startCol: segStart, spanCols: clampedSpan, showLabel, br, cs });
+          segStart = null;
+        }
+      }
+    });
+
+    // group by startCol to determine stack index
+    const rowH = Math.max(22, weekSegments.length > 0 ? 21 + 2 : 22);
+    html += `<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;min-height:${rowH}px;margin-bottom:4px;position:relative;overflow:hidden">`;
+
+    // weekend background cells
+    for (let col = 0; col < COLS; col++) {
+      const dow = col;
+      const cellIdx = weekStart + col;
+      const day = cellIdx - firstDow + 1;
+      const valid = day >= 1 && day <= daysInMonth;
+      if (valid && (dow === 5 || dow === 6)) {
+        html += `<div style="grid-column:${col+1};grid-row:1;background:#f0f0f3;border-radius:4px;height:100%;z-index:0"></div>`;
+      }
+    }
+
+    weekSegments.forEach(({ startCol, spanCols, showLabel, br, cs }, i) => {
+      html += `<div style="
+        grid-column: ${startCol + 1} / span ${spanCols};
+        grid-row: 1;
+        align-self: start;
+        margin-top: ${i * 21}px;
+        background:${getCustomerCalColor(cs.id)};color:#fff;
+        border-radius:${br};
+        font-size:9.5px;font-weight:700;
+        padding:2px 5px;
+        white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+        cursor:pointer;
+        line-height:18px;height:18px;
+        box-shadow:0 1px 3px rgba(0,0,0,0.12);
+        z-index:1;
+      " title="${escHtml(cs.name)}" onclick="openDrawer('${cs.id}')">${showLabel ? escHtml(cs.name) : ''}</div>`;
+    });
+
+    html += `</div>`;
+  }
+
+  html += `</div>`;
+  gridEl.innerHTML = html;
+}
+
+/* ---- Note Prompt ---- */
+function showNotePrompt(title, initial, onConfirm, onCancel) {
+  document.getElementById('modal-root').innerHTML = `
+    <div class="overlay" onclick="if(event.target===this)cancelPrompt()">
+      <div class="prompt-modal">
+        <h3>${escHtml(title)}</h3>
+        <div class="form-group">
+          <label>הערה (אופציונלי)</label>
+          <textarea id="pnote" placeholder="הוסף הערה...">${escHtml(initial||'')}</textarea>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" onclick="cancelPrompt()">ביטול</button>
+          <button class="btn btn-primary" onclick="submitNotePrompt()">אישור</button>
+        </div>
+      </div>
+    </div>`;
+  window._pConfirm = onConfirm;
+  window._pCancel = onCancel || null;
+}
+
+function submitNotePrompt() {
+  const note = document.getElementById('pnote').value.trim();
+  const cb = window._pConfirm;
+  closePrompt();
+  if (cb) cb(note);
+}
+
+function cancelPrompt() {
+  const cb = window._pCancel;
+  closePrompt();
+  if (cb) cb();
+}
+
+/* ---- Date + Note Prompt ---- */
+function showDateNotePrompt(onConfirm, onCancel) {
+  document.getElementById('modal-root').innerHTML = `
+    <div class="overlay" onclick="if(event.target===this)cancelPrompt()">
+      <div class="prompt-modal">
+        <h3>קביעת תאריך ביצוע</h3>
+        <div class="form-row" style="margin-bottom:14px">
+          <div class="form-group" style="margin-bottom:0">
+            <label>תאריך ביצוע העבודה</label>
+            <input type="date" id="pdate">
+          </div>
+          <div class="form-group" style="margin-bottom:0">
+            <label>מספר ימים</label>
+            <input type="number" id="pdays" min="1" placeholder="ימים" style="direction:ltr">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>הערה (אופציונלי)</label>
+          <textarea id="pnote" placeholder="הוסף הערה..."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" onclick="cancelPrompt()">ביטול</button>
+          <button class="btn btn-primary" onclick="submitDatePrompt()">אישור</button>
+        </div>
+      </div>
+    </div>`;
+  window._pConfirm = onConfirm;
+  window._pCancel = onCancel || null;
+}
+
+function submitDatePrompt() {
+  const date = document.getElementById('pdate').value;
+  const days = document.getElementById('pdays').value.trim();
+  const note = document.getElementById('pnote').value.trim();
+  const cb = window._pConfirm;
+  closePrompt();
+  if (cb) cb(date, days, note);
+}
+
+function closePrompt() {
+  document.getElementById('modal-root').innerHTML = '';
+  window._pConfirm = null;
+  window._pCancel = null;
+}
+
+/* ---- Add Customer Modal (simple, no drawer) ---- */
+function openAddModal() {
+  document.getElementById('modal-root').innerHTML = `
+    <div class="overlay" onclick="if(event.target===this)closePrompt()">
+      <div class="modal">
+        <div class="modal-header">
+          <div class="modal-header-icon" style="background:#eef0ff;color:var(--accent)">
+            <i class="ti ti-user-plus" style="font-size:18px"></i>
+          </div>
+          <h3>הוספת לקוח</h3>
+        </div>
+        <div class="form-row">
+          <div class="form-group" style="margin-bottom:0"><label>שם מלא *</label><input id="m-name" placeholder="שם מלא"></div>
+          <div class="form-group" style="margin-bottom:0"><label>טלפון</label><input id="m-phone" placeholder="05X-XXXXXXX"></div>
+        </div>
+        <div class="form-row" style="margin-top:14px">
+          <div class="form-group" style="margin-bottom:0"><label>כתובת</label><input id="m-address" placeholder="כתובת מלאה"></div>
+          <div class="form-group" style="margin-bottom:0"><label>מקור</label><input id="m-source" placeholder="פייסבוק, המלצה..."></div>
+        </div>
+        <div class="form-group" style="margin-top:14px">
+          <label>סטטוס</label>
+          <select id="m-status">${STATUSES.map(s=>`<option value="${s.id}">${s.label}</option>`).join('')}</select>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" onclick="closePrompt()">ביטול</button>
+          <button class="btn btn-primary" onclick="saveNew()">הוסף לקוח</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function saveNew() {
+  const name = document.getElementById('m-name').value.trim();
+  if (!name) { alert('שם מלא הוא שדה חובה'); return; }
+  const status = document.getElementById('m-status').value;
+  const c = {
+    id: uid(), name,
+    phone: document.getElementById('m-phone').value.trim(),
+    address: document.getElementById('m-address').value.trim(),
+    source: document.getElementById('m-source').value.trim(),
+    status, workDate: '', history: [], files: []
+  };
+  addHistory(c, getStatus(status).label, 'לקוח נוסף למערכת');
+  customers.push(c);
+  saveData();
+  closePrompt();
+  renderBoard();
+  showToast('לקוח נוסף בהצלחה');
+}
+
+/* ---- Drawer ---- */
+function openDrawer(id) {
+  drawerCustomerId = id;
+  const c = customers.find(x => x.id === id);
+  if (!c) return;
+  document.getElementById('drawer-title').textContent = c.name || 'פרטי לקוח';
+  renderDrawerBody(c);
+  document.getElementById('drawer-overlay').classList.add('open');
+}
+
+function closeDrawer() {
+  drawerSave(true);
+  document.getElementById('drawer-overlay').classList.remove('open');
+  drawerCustomerId = null;
+}
+
+function handleOverlayClick(e) {
+  if (e.target === document.getElementById('drawer-overlay')) closeDrawer();
+}
+
+// Also wire openEditModal to open the drawer
+function openEditModal(id) { openDrawer(id); }
+
+function historyEntryHTML(h, i, cid) {
+  const hasNote = !!(h.note && h.note.trim());
+  const st = STATUSES.find(s => s.label === h.status) || { color: 'var(--accent)', bg: 'var(--surface2)', border: 'var(--border)' };
+  return `
+    <div class="history-entry" id="hentry-${i}" style="border-right:3px solid ${st.color};background:${st.bg}">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:6px">
+        <div style="flex:1">
+          <div class="history-status" style="color:${st.color}">${escHtml(h.status)}</div>
+          <div class="history-note" id="hnote-text-${i}">${hasNote ? escHtml(h.note) : '<span style="color:var(--text3);font-style:italic;font-size:11px">ללא הערה</span>'}</div>
+          <div class="history-time">${escHtml(h.time||'')}</div>
+        </div>
+        <div style="display:flex;gap:3px;flex-shrink:0;margin-top:2px">
+          <button class="btn-icon" title="ערוך הערה" onclick="toggleInlineNoteEdit(${i})" style="font-size:13px"><i class="ti ti-edit"></i></button>
+          <button class="btn-icon danger" title="מחק רשומה" onclick="deleteHistoryEntry('${cid}',${i})" style="font-size:13px"><i class="ti ti-trash"></i></button>
+        </div>
+      </div>
+      <div class="inline-note-edit" id="inline-edit-${i}">
+        <textarea class="inline-note-textarea" id="inline-note-ta-${i}">${escHtml(h.note||'')}</textarea>
+        <div class="inline-note-actions">
+          <button class="btn btn-ghost" style="font-size:12px;padding:5px 12px" onclick="cancelInlineEdit(${i})">ביטול</button>
+          <button class="btn btn-primary" style="font-size:12px;padding:5px 12px" onclick="saveInlineNoteEdit(${i})">שמור</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderDrawerHistory(c) {
+  const el = document.getElementById('drawer-history-list');
+  if (!el) return;
+  el.innerHTML = c.history?.length
+    ? c.history.map((h, i) => historyEntryHTML(h, i, c.id)).join('')
+    : '<div style="font-size:12px;color:var(--text3);font-weight:500;padding:4px 0">אין היסטוריה עדיין</div>';
+}
+
+function fileChipHTML(f, cid, i) {
+  return `<div class="file-chip-wrap" style="display:flex;align-items:center;gap:0">
+    <div class="file-chip" onclick="previewFile('${cid}',${i})" style="border-radius:99px 0 0 99px;border-left:none">
+      <i class="ti ti-file" style="font-size:12px"></i>${escHtml(f.name)}
+    </div>
+    <button onclick="deleteFile('${cid}',${i})" title="מחק קובץ" style="background:none;border:1px solid var(--border2);border-right:none;border-radius:0 99px 99px 0;cursor:pointer;padding:5px 8px;color:var(--text3);font-size:13px;line-height:1;display:flex;align-items:center;transition:color 0.15s,background 0.15s" onmouseover="this.style.color='var(--danger)';this.style.background='#fef2f2'" onmouseout="this.style.color='var(--text3)';this.style.background='none'">
+      <i class="ti ti-x"></i>
+    </button>
+  </div>`;
+}
+
+function renderDrawerFiles(c) {
+  const el = document.getElementById('drawer-file-list');
+  if (!el) return;
+  el.innerHTML = (c.files||[]).length
+    ? (c.files||[]).map((f, i) => fileChipHTML(f, c.id, i)).join('')
+    : '<div style="font-size:12px;color:var(--text3);font-weight:500;padding:4px 0">אין קבצים מצורפים</div>';
+}
+
+function renderDrawerBody(c) {
+  const histHtml = c.history?.length
+    ? c.history.map((h, i) => historyEntryHTML(h, i, c.id)).join('')
+    : '<div style="font-size:12px;color:var(--text3);font-weight:500;padding:4px 0">אין היסטוריה עדיין</div>';
+
+  const filesHtml = (c.files||[]).length
+    ? c.files.map((f, i) => fileChipHTML(f, c.id, i)).join('')
+    : '<div style="font-size:12px;color:var(--text3);font-weight:500;padding:4px 0">אין קבצים מצורפים</div>';
+
+  const body = document.getElementById('drawer-body');
+  body.innerHTML = `
+    <!-- Fields -->
+    <div class="drawer-fields-grid">
+      <div class="drawer-field-group">
+        <div class="drawer-field-label">שם מלא *</div>
+        <input class="drawer-field-input" id="d-name" value="${escHtml(c.name||'')}" placeholder="שם מלא">
+      </div>
+      <div class="drawer-field-group">
+        <div class="drawer-field-label">טלפון</div>
+        <input class="drawer-field-input" id="d-phone" value="${escHtml(c.phone||'')}" placeholder="05X-XXXXXXX">
+      </div>
+    </div>
+    <div class="drawer-field-group">
+      <div class="drawer-field-label">כתובת</div>
+      <input class="drawer-field-input" id="d-address" value="${escHtml(c.address||'')}" placeholder="כתובת מלאה">
+    </div>
+    <div class="drawer-fields-grid">
+      <div class="drawer-field-group">
+        <div class="drawer-field-label">מקור</div>
+        <input class="drawer-field-input" id="d-source" value="${escHtml(c.source||'')}" placeholder="פייסבוק, המלצה...">
+      </div>
+      <div class="drawer-field-group">
+        <div class="drawer-field-label">תאריך ביצוע</div>
+        <input class="drawer-field-input" type="date" id="d-workdate" value="${escHtml(c.workDate||'')}">
+      </div>
+    </div>
+    <div class="drawer-fields-grid">
+      <div class="drawer-field-group">
+        <div class="drawer-field-label">מספר ימים לביצוע</div>
+        <input class="drawer-field-input" type="number" id="d-workdays" min="1" placeholder="ימי עבודה" style="direction:ltr;text-align:right" value="${escHtml(String(c.workDays||''))}">
+      </div>
+      <div class="drawer-field-group">
+        <div class="drawer-field-label">סטטוס</div>
+        <select class="drawer-field-input" id="d-status">
+          ${STATUSES.map(s => `<option value="${s.id}"${c.status===s.id?' selected':''}>${s.label}</option>`).join('')}
+          <option value="waiting"${c.status==='waiting'?' selected':''}>בהמתנה</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;padding:10px 12px;background:var(--surface2);border-radius:var(--radius-sm);border:1.5px solid var(--border)">
+      <input type="checkbox" id="d-include-friday" ${c.includeFriday?'checked':''} style="width:16px;height:16px;cursor:pointer;accent-color:var(--accent)">
+      <label for="d-include-friday" style="font-size:12px;font-weight:600;color:var(--text2);cursor:pointer">כולל יום שישי</label>
+      <span style="font-size:11px;color:var(--text3);margin-right:4px">(שבת תמיד מוחרגת)</span>
+    </div>
+
+    <!-- History -->
+    <div class="drawer-section-title"><i class="ti ti-history" style="font-size:13px"></i> היסטוריה</div>
+    <div id="drawer-history-list">${histHtml}</div>
+    <div class="add-note-row" style="margin-top:12px">
+      <textarea class="drawer-field-input" id="d-new-note" placeholder="הוסף הערה ידנית..." style="min-height:52px;resize:vertical"></textarea>
+      <button class="btn btn-primary" style="font-size:12px;padding:7px 14px;flex-shrink:0;align-self:flex-end" onclick="drawerAddNote()">הוסף</button>
+    </div>
+
+    <!-- Files -->
+    <div class="drawer-section-title"><i class="ti ti-paperclip" style="font-size:13px"></i> קבצים מצורפים</div>
+    <div class="file-list" id="drawer-file-list">${filesHtml}</div>
+    <label class="btn btn-ghost" style="font-size:12px;padding:6px 12px;cursor:pointer;width:fit-content;margin-top:4px">
+      <i class="ti ti-upload" style="font-size:13px"></i> הוסף קובץ
+      <input type="file" style="display:none" multiple onchange="drawerAttachFiles(event)">
+    </label>
+  `;
+}
+
+function drawerSave(silent) {
+  const c = customers.find(x => x.id === drawerCustomerId);
+  if (!c) return;
+  const nameEl = document.getElementById('d-name');
+  if (!nameEl) return;
+  const name = nameEl.value.trim();
+  if (!name) return;
+  const newStatus = document.getElementById('d-status').value;
+  if (newStatus !== c.status) addHistory(c, getStatus(newStatus).label, 'עדכון סטטוס ידני');
+  c.name = name;
+  c.phone = document.getElementById('d-phone').value.trim();
+  c.address = document.getElementById('d-address').value.trim();
+  c.source = document.getElementById('d-source').value.trim();
+  c.workDate = document.getElementById('d-workdate').value;
+  c.workDays = document.getElementById('d-workdays').value.trim();
+  c.includeFriday = document.getElementById('d-include-friday')?.checked || false;
+  c.status = newStatus;
+  saveData();
+  renderBoard();
+  if (!silent) {
+    const titleEl = document.getElementById('drawer-title');
+    if (titleEl) titleEl.textContent = c.name;
+    showToast('פרטי לקוח עודכנו');
+  }
+}
+
+function drawerDelete() {
+  const c = customers.find(x => x.id === drawerCustomerId);
+  if (!c) return;
+  if (!confirm('למחוק לקוח זה?')) return;
+  customers = customers.filter(x => x.id !== drawerCustomerId);
+  saveData();
+  closeDrawer();
+  renderBoard();
+  showToast('לקוח נמחק');
+}
+
+function drawerAddNote() {
+  const c = customers.find(x => x.id === drawerCustomerId);
+  if (!c) return;
+  const note = document.getElementById('d-new-note').value.trim();
+  if (!note) return;
+  addHistory(c, getStatus(c.status).label, note);
+  saveData();
+  document.getElementById('d-new-note').value = '';
+  renderDrawerHistory(c);
+  showToast('הערה נוספה');
+}
+
+function deleteHistoryEntry(cid, idx) {
+  const c = customers.find(x => x.id === cid);
+  if (!c) return;
+  if (!confirm('למחוק רשומה זו מההיסטוריה?')) return;
+  c.history.splice(idx, 1);
+  saveData();
+  renderDrawerHistory(c);
+  showToast('רשומה נמחקה');
+}
+
+function deleteFile(cid, idx) {
+  const c = customers.find(x => x.id === cid);
+  if (!c) return;
+  if (!confirm('למחוק קובץ זה?')) return;
+  c.files.splice(idx, 1);
+  saveData();
+  renderDrawerFiles(c);
+  showToast('קובץ נמחק');
+}
+
+function toggleInlineNoteEdit(idx) {
+  const el = document.getElementById('inline-edit-'+idx);
+  if (!el) return;
+  el.classList.toggle('visible');
+}
+
+function cancelInlineEdit(idx) {
+  const el = document.getElementById('inline-edit-'+idx);
+  if (el) el.classList.remove('visible');
+}
+
+function saveInlineNoteEdit(idx) {
+  const c = customers.find(x => x.id === drawerCustomerId);
+  if (!c) return;
+  const ta = document.getElementById('inline-note-ta-'+idx);
+  if (!ta) return;
+  const newNote = ta.value.trim();
+  c.history[idx].note = newNote;
+  c.history[idx].time = c.history[idx].time.replace(' (עודכן)','') + ' (עודכן)';
+  const textEl = document.getElementById('hnote-text-'+idx);
+  if (textEl) textEl.textContent = newNote || '—';
+  const el = document.getElementById('inline-edit-'+idx);
+  if (el) el.classList.remove('visible');
+  saveData();
+  showToast('הערה עודכנה');
+}
+
+function drawerAttachFiles(event) {
+  const c = customers.find(x => x.id === drawerCustomerId);
+  if (!c) return;
+  Array.from(event.target.files).forEach(f => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      c.files = c.files || [];
+      c.files.push({ name: f.name, type: f.type, data: e.target.result });
+      saveData();
+      refreshDrawerFileList();
+    };
+    reader.readAsDataURL(f);
+  });
+}
+
+function refreshDrawerFileList() {
+  const c = customers.find(x => x.id === drawerCustomerId);
+  if (!c) return;
+  renderDrawerFiles(c);
+}
+
+function deleteCustomer(id) {
+  if (!confirm('למחוק לקוח זה?')) return;
+  customers = customers.filter(c => c.id !== id);
+  saveData();
+  if (drawerCustomerId === id) closeDrawer();
+  renderBoard();
+  showToast('לקוח נמחק');
+}
+
+function previewFile(id, idx) {
+  const c = customers.find(x => x.id === id);
+  const f = c.files[idx];
+  let body = '';
+  if (f.type.startsWith('image/')) {
+    body = `<img src="${f.data}" alt="${escHtml(f.name)}">`;
+  } else if (f.type === 'application/pdf') {
+    body = `<iframe src="${f.data}"></iframe>`;
+  } else {
+    body = `<div class="file-preview-nopreview">
+      <i class="ti ti-file-off" style="font-size:36px;display:block;margin-bottom:10px;color:var(--text3)"></i>
+      תצוגה מקדימה אינה זמינה לסוג קובץ זה<br>
+      <a href="${f.data}" download="${escHtml(f.name)}" class="btn btn-ghost" style="margin-top:14px;display:inline-flex">
+        <i class="ti ti-download"></i> הורד קובץ
+      </a>
+    </div>`;
+  }
+  document.getElementById('modal-root').innerHTML = `
+    <div class="overlay" onclick="if(event.target===this)closePrompt()" style="z-index:600">
+      <div class="file-preview-modal">
+        <div class="file-preview-header">
+          <div class="file-preview-header-name"><i class="ti ti-file" style="font-size:16px;color:var(--accent)"></i>${escHtml(f.name)}</div>
+          <div style="display:flex;gap:8px">
+            <a class="btn btn-ghost" href="${f.data}" download="${escHtml(f.name)}" style="font-size:12px;padding:6px 12px">
+              <i class="ti ti-download"></i> הורד
+            </a>
+            <button class="btn-icon" onclick="closePrompt()"><i class="ti ti-x"></i></button>
+          </div>
+        </div>
+        <div class="file-preview-body">${body}</div>
+      </div>
+    </div>`;
+}
+
+/* ---- Export / Import CSV ---- */
+function exportCSV() {
+  const header = ['id','name','phone','address','source','status','workDate','workDays','includeFriday','history','files'];
+  const rows = customers.map(c => [
+    c.id, c.name, c.phone||'', c.address||'', c.source||'', c.status, c.workDate||'', c.workDays||'',
+    c.includeFriday ? '1' : '0',
+    JSON.stringify(c.history||[]),
+    JSON.stringify((c.files||[]).map(f => ({name:f.name, type:f.type, data:f.data})))
+  ]);
+  const csv = [header, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob(['﻿'+csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'customers_crm.csv';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('קובץ CSV יוצא בהצלחה');
+}
+
+function importCSV(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const text = e.target.result.replace(/^﻿/, '');
+    const lines = text.split('\n').filter(l => l.trim());
+    const parseRow = line => {
+      const r = []; let inQ = false, cur = '';
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') { if (inQ && line[i+1]==='"') { cur += '"'; i++; } else inQ = !inQ; }
+        else if (ch === ',' && !inQ) { r.push(cur); cur = ''; }
+        else cur += ch;
+      }
+      r.push(cur); return r;
+    };
+    const rows = lines.map(parseRow);
+    if (rows.length < 2) return;
+    customers = rows.slice(1).map(r => ({
+      id: r[0]||uid(), name: r[1]||'', phone: r[2]||'', address: r[3]||'',
+      source: r[4]||'', status: r[5]||'lead', workDate: r[6]||'', workDays: r[7]||'',
+      includeFriday: r[8] === '1',
+      history: (() => { try { return JSON.parse(r[9]||'[]'); } catch { return []; } })(),
+      files: (() => { try { return JSON.parse(r[10]||'[]'); } catch { return []; } })(),
+    }));
+    saveData();
+    renderBoard();
+    showToast('יובאו ' + customers.length + ' לקוחות');
+  };
+  reader.readAsText(file, 'utf-8');
+  event.target.value = '';
+}
+
+/* ---- Init ---- */
+(async () => {
+  const fromServer = await loadFromServer();
+  if (!fromServer) {
+    const fromLocal = loadData();
+    if (!fromLocal) {
+      customers = [
+        { id: uid(), name: 'ישראל ישראלי', phone: '050-1234567', address: 'תל אביב', source: 'פייסבוק', status: 'lead', workDate: '', history: [{status:'ליד נכנס', note:'פנה דרך פייסבוק', time: nowStr()}], files: [] },
+        { id: uid(), name: 'שרה לוי', phone: '052-9876543', address: 'חיפה', source: 'המלצה', status: 'quote_sent', workDate: '', history: [{status:'ניתנה הצעת מחיר - ממתין לתשובה', note:'הצעה ב-150,000 ₪', time: nowStr()}], files: [] },
+        { id: uid(), name: 'משה כהן', phone: '054-1112233', address: 'ירושלים', source: 'אתר', status: 'scheduled', workDate: '2026-07-15', history: [{status:'נקבע תאריך לביצוע העבודה', note:'תאריך: 15/07/2026', time: nowStr()}], files: [] },
+      ];
+      saveData();
+    }
+  }
+  calInit();
+  renderBoard();
+})();
+</script>
+</body>
+</html>
